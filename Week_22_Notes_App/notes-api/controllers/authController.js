@@ -17,12 +17,16 @@ export async function register(req, res, next) {
       return res.status(400).json({ error: 'A valid email is required.' })
     }
     if (typeof password !== 'string' || password.length < 6) {
-      return res.status(400).json({ error: 'Password must be at least 6 characters.' })
+      return res
+        .status(400)
+        .json({ error: 'Password must be at least 6 characters.' })
     }
 
     const existing = await User.findOne({ email: normalizedEmail })
     if (existing) {
-      return res.status(409).json({ error: 'An account with this email already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'An account with this email already exists.' })
     }
 
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS)
@@ -34,7 +38,9 @@ export async function register(req, res, next) {
     res.status(201).json({ id: user._id, email: user.email })
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(409).json({ error: 'An account with this email already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'An account with this email already exists.' })
     }
     next(err)
   }
@@ -62,7 +68,7 @@ export async function login(req, res, next) {
     const token = jwt.sign(
       { id: user._id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' },
+      { expiresIn: '1h' }
     )
 
     res.json({ token })

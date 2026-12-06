@@ -37,7 +37,13 @@ function buildNotesFilter(query, extraFilter = {}) {
 
 function sanitizeTags(tags) {
   if (!Array.isArray(tags)) return []
-  return [...new Set(tags.map((id) => String(id).trim()).filter((id) => mongoose.isValidObjectId(id)))]
+  return [
+    ...new Set(
+      tags
+        .map((id) => String(id).trim())
+        .filter((id) => mongoose.isValidObjectId(id))
+    ),
+  ]
 }
 
 async function queryNotes(query, extraFilter = {}) {
@@ -116,7 +122,9 @@ export async function createNote(req, res, next) {
       pinned: Boolean(pinned),
       ownerId: req.user.id,
       tags: sanitizeTags(tags),
-      ...(typeof category === 'string' && category.trim() !== '' ? { category: category.trim() } : {}),
+      ...(typeof category === 'string' && category.trim() !== ''
+        ? { category: category.trim() }
+        : {}),
     })
 
     await newNote.populate([
@@ -137,7 +145,9 @@ export async function updateNote(req, res, next) {
 
     if (title !== undefined) {
       if (typeof title !== 'string' || title.trim().length < 3) {
-        return res.status(400).json({ error: 'Title must be at least 3 characters.' })
+        return res
+          .status(400)
+          .json({ error: 'Title must be at least 3 characters.' })
       }
       note.title = title.trim()
     }
@@ -150,7 +160,11 @@ export async function updateNote(req, res, next) {
       note.pinned = Boolean(pinned)
     }
 
-    if (category !== undefined && typeof category === 'string' && category.trim() !== '') {
+    if (
+      category !== undefined &&
+      typeof category === 'string' &&
+      category.trim() !== ''
+    ) {
       note.category = category.trim()
     }
 

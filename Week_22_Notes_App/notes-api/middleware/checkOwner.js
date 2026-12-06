@@ -5,7 +5,9 @@ export function checkOwner(req, res, next) {
 
   const ownerId = req.note.ownerId?._id ?? req.note.ownerId
   if (String(ownerId) !== String(req.user.id)) {
-    return res.status(403).json({ error: 'Forbidden: you do not own this note.' })
+    return res
+      .status(403)
+      .json({ error: 'Forbidden: you do not own this note.' })
   }
 
   next()

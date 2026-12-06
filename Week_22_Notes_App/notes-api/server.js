@@ -3,7 +3,9 @@ import app from './app.js'
 import { connectDB } from './config/db.js'
 
 if (!process.env.JWT_SECRET) {
-  console.error('Startup failed: JWT_SECRET is not set in environment variables. Stopping server.')
+  console.error(
+    'Startup failed: JWT_SECRET is not set in environment variables. Stopping server.'
+  )
   process.exit(1)
 }
 
