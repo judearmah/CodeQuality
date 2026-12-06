@@ -1,0 +1,11 @@
+# Log 02 — Express API Server (`susu-circle-api`)
+
+**Feature:** Replaced `json-server` with a standalone Express REST API (`susu-circle-api`) using ES modules (`"type": "module"`), `cors`, in-memory starter data, input validation, and standard HTTP status codes, and pointed the React app's `axios` `baseURL` to `http://localhost:4000`.
+
+**ASK:** "Replace json-server in your Susu Circle with your own Express API for groups, members and contributions (`susu-circle-api` with `express`, `cors`, `"type": "module"`, `dev` script, in-memory starter data, query/param/body handling, 200/201/204/400/404 status codes) and point your React app's `baseURL` at it."
+
+**READ & EXPLAIN:** Read `src/api.js`, `src/App.jsx`, `db.json`, and `src/utils/validation.js` to match the React client's exact payloads and workflows. Built `susu-circle-api` around `createApp(store)` (`src/app.js`) with modular routers (`src/routes/groups.js`, `src/routes/members.js`, `src/routes/contributions.js`), shared validation helpers (`src/utils/validators.js`), and pre-seeded arrays in `src/data/store.js`. `GET /members` and `GET /contributions` support optional `?groupId=1` filtering while still returning full lists when no query is supplied; `PATCH /members/:id` accepts boolean `paid` as well as `'paid'`/`'pending'`; `DELETE /groups/:id` removes the group and cascades to its members and contributions, returning `204`. Updated `src/api.js` default `baseURL` from `http://localhost:3001` to `http://localhost:4000`.
+
+**TEST:** Ran `npm --prefix susu-circle-api test` (`node --test`): all 3 API test suites passed (covering `GET`, `POST`, `PATCH`, `DELETE`, `?groupId=`, `200`/`201`/`204`/`400`/`404`, CORS headers, and malformed JSON). Verified the React app (`npm run lint`, `npm test`, `npm run build`) and live end-to-end communication between the Vite React UI and `susu-circle-api` running on port `4000`.
+
+**CHANGED & LEARNED:** Added `DELETE /contributions/:id` alongside cascading `DELETE /groups/:id` because `App.jsx` deletes a group's contributions and members individually before deleting the group, ensuring the React app works with almost no changes. Also learned that in Windows sandboxed environments, loopback TCP connections (`127.0.0.1`) require running network-bound tests and local servers outside the sandbox.
