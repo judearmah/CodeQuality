@@ -11,12 +11,13 @@ import { notFound, errorHandler } from './middleware/errorHandlers.js'
 
 const app = express()
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
+const MONGO_CONNECTED_STATE = 1
 
 app.use(cors({ origin: CLIENT_URL }), logger, requestCounter, express.json())
 
 app.get('/health', (_req, res) => {
   const readyState = mongoose.connection.readyState
-  const isConnected = readyState === 1
+  const isConnected = readyState === MONGO_CONNECTED_STATE
   res.status(isConnected ? 200 : 503).json({
     status: isConnected ? 'ok' : 'error',
     db: isConnected ? 'connected' : 'disconnected',

@@ -91,6 +91,22 @@ describe('Notes API', () => {
     expect(res.body.title).toBe('Updated title')
   })
 
+  it('coerces non-string body to empty string on PATCH /notes/:id (200)', async () => {
+    const token = await getToken()
+    const created = await request(app)
+      .post('/notes')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ title: 'Note with body', body: 'Initial body' })
+
+    const res = await request(app)
+      .patch(`/notes/${created.body._id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ body: null })
+
+    expect(res.status).toBe(200)
+    expect(res.body.body).toBe('')
+  })
+
   it('deletes own note on DELETE /notes/:id (204)', async () => {
     const token = await getToken()
     const created = await request(app)

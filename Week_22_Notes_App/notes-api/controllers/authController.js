@@ -3,6 +3,9 @@ import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 
 const SALT_ROUNDS = 10
+const MIN_PASSWORD_LENGTH = 6
+const MONGO_DUPLICATE_KEY_CODE = 11000
+const TOKEN_EXPIRY = '1h'
 
 function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : ''
@@ -16,10 +19,10 @@ export async function register(req, res, next) {
     if (!normalizedEmail || !normalizedEmail.includes('@')) {
       return res.status(400).json({ error: 'A valid email is required.' })
     }
-    if (typeof password !== 'string' || password.length < 6) {
-      return res
-        .status(400)
-        .json({ error: 'Password must be at least 6 characters.' })
+    if (typeof password !== 'string' || password.length < MIN_PASSWORD_LENGTH) {
+      return res.status(400).json({
+        error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
+      })
     }
 
     const existing = await User.findOne({ email: normalizedEmail })
@@ -37,7 +40,7 @@ export async function register(req, res, next) {
 
     res.status(201).json({ id: user._id, email: user.email })
   } catch (err) {
-    if (err.code === 11000) {
+    if (err.code === MONGO_DUPLICATE_KEY_CODE) {
       return res
         .status(409)
         .json({ error: 'An account with this email already exists.' })
@@ -68,7 +71,7 @@ export async function login(req, res, next) {
     const token = jwt.sign(
       { id: user._id, email: user.email },
       process.env.JWT_SECRET,
-      { expiresIn: '1h' }
+      { expiresIn: TOKEN_EXPIRY }
     )
 
     res.json({ token })
