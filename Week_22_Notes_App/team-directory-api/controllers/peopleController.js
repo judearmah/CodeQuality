@@ -2,9 +2,20 @@ import mongoose from 'mongoose'
 import Person from '../models/Person.js'
 
 const PAGE_LIMIT = 5
+const MONGO_DUPLICATE_KEY_CODE = 11000
+const DEPARTMENT_POPULATE = ['department', 'name']
 
 function escapeRegex(str) {
   return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function handlePersonMutationError(err, res, next) {
+  if (err.code === MONGO_DUPLICATE_KEY_CODE) {
+    return res
+      .status(409)
+      .json({ error: 'A person with this email already exists.' })
+  }
+  return next(err)
 }
 
 export async function getAllPeople(req, res, next) {
@@ -85,70 +96,68 @@ export async function createPerson(req, res, next) {
     }
 
     const newPerson = await Person.create(personData)
-    await newPerson.populate('department', 'name')
+    await newPerson.populate(...DEPARTMENT_POPULATE)
     res.status(201).json(newPerson)
   } catch (err) {
-    if (err.code === 11000) {
-      return res
-        .status(409)
-        .json({ error: 'A person with this email already exists.' })
-    }
-    next(err)
+    handlePersonMutationError(err, res, next)
   }
+}
+
+function validateNonEmptyField(value, label) {
+  if (typeof value !== 'string' || value.trim() === '') {
+    return `${label} cannot be empty.`
+  }
+  return null
+}
+
+function applyPersonUpdates(person, updates) {
+  const { name, role, email, available, department } = updates
+  const stringFields = [
+    ['name', name, 'Name', (v) => v.trim()],
+    ['role', role, 'Role', (v) => v.trim()],
+    ['email', email, 'Email', (v) => v.trim().toLowerCase()],
+  ]
+
+  for (const [key, value, label, transform] of stringFields) {
+    if (value !== undefined) {
+      const error = validateNonEmptyField(value, label)
+      if (error) return error
+      person[key] = transform(value)
+    }
+  }
+
+  if (available !== undefined) {
+    person.available = Boolean(available)
+  }
+
+  if (department !== undefined) {
+    if (department === null || String(department).trim() === '') {
+      person.department = undefined
+    } else {
+      const deptId = String(department).trim()
+      if (!mongoose.isValidObjectId(deptId)) {
+        return 'Invalid department id.'
+      }
+      person.department = deptId
+    }
+  }
+
+  return null
 }
 
 export async function updatePerson(req, res, next) {
   try {
     const person = req.person
-    const { name, role, email, available, department } = req.body ?? {}
-
-    if (name !== undefined) {
-      if (typeof name !== 'string' || name.trim() === '') {
-        return res.status(400).json({ error: 'Name cannot be empty.' })
-      }
-      person.name = name.trim()
-    }
-
-    if (role !== undefined) {
-      if (typeof role !== 'string' || role.trim() === '') {
-        return res.status(400).json({ error: 'Role cannot be empty.' })
-      }
-      person.role = role.trim()
-    }
-
-    if (email !== undefined) {
-      if (typeof email !== 'string' || email.trim() === '') {
-        return res.status(400).json({ error: 'Email cannot be empty.' })
-      }
-      person.email = email.trim().toLowerCase()
-    }
-
-    if (available !== undefined) {
-      person.available = Boolean(available)
-    }
-
-    if (department !== undefined) {
-      if (department === null || String(department).trim() === '') {
-        person.department = undefined
-      } else {
-        const deptId = String(department).trim()
-        if (!mongoose.isValidObjectId(deptId)) {
-          return res.status(400).json({ error: 'Invalid department id.' })
-        }
-        person.department = deptId
-      }
+    const validationError = applyPersonUpdates(person, req.body ?? {})
+    if (validationError) {
+      return res.status(400).json({ error: validationError })
     }
 
     await person.save()
-    await person.populate('department', 'name')
+    await person.populate(...DEPARTMENT_POPULATE)
     res.json(person)
   } catch (err) {
-    if (err.code === 11000) {
-      return res
-        .status(409)
-        .json({ error: 'A person with this email already exists.' })
-    }
-    next(err)
+    handlePersonMutationError(err, res, next)
   }
 }
 

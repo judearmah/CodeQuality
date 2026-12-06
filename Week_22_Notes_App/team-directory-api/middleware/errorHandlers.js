@@ -41,11 +41,9 @@ export function errorHandler(err, req, res, _next) {
 
   const status = err.status || err.statusCode || 500
   if (status >= 500 && process.env.NODE_ENV === 'production') {
-    return res
-      .status(status)
-      .json({
-        error: 'Something went wrong on our end. Please try again later.',
-      })
+    return res.status(status).json({
+      error: 'Something went wrong on our end. Please try again later.',
+    })
   }
 
   return res
