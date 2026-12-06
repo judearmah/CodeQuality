@@ -14,7 +14,7 @@ const departmentSchema = new mongoose.Schema(
       trim: true,
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 )
 
 const Department = mongoose.model('Department', departmentSchema)

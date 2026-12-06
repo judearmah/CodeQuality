@@ -12,7 +12,12 @@ import { notFound, errorHandler } from './middleware/errorHandlers.js'
 const app = express()
 const CLIENT_URL = process.env.CLIENT_URL || 'http://localhost:5173'
 
-app.use(cors({ origin: CLIENT_URL }), logger, express.json(), requireNonEmptyBody)
+app.use(
+  cors({ origin: CLIENT_URL }),
+  logger,
+  express.json(),
+  requireNonEmptyBody
+)
 
 app.get('/health', (_req, res) => {
   const readyState = mongoose.connection.readyState

@@ -10,12 +10,16 @@ beforeAll(async () => {
   mongoServer = await MongoMemoryServer.create({
     instance: { dbName: 'team-directory-test' },
   })
-  await mongoose.connect(mongoServer.getUri(), { dbName: 'team-directory-test' })
+  await mongoose.connect(mongoServer.getUri(), {
+    dbName: 'team-directory-test',
+  })
 })
 
 beforeEach(async () => {
   const collections = mongoose.connection.collections
-  await Promise.all(Object.values(collections).map((collection) => collection.deleteMany({})))
+  await Promise.all(
+    Object.values(collections).map((collection) => collection.deleteMany({}))
+  )
 })
 
 afterAll(async () => {

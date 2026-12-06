@@ -22,7 +22,11 @@ describe('People API', () => {
     const res = await request(app)
       .post('/people')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ name: 'Ada Lovelace', role: 'Engineer', email: 'ada@example.com' })
+      .send({
+        name: 'Ada Lovelace',
+        role: 'Engineer',
+        email: 'ada@example.com',
+      })
 
     expect(res.status).toBe(201)
     expect(res.body).toHaveProperty('_id')
@@ -44,8 +48,14 @@ describe('People API', () => {
   })
 
   it('rejects DELETE /people/:id for non-admin member (403)', async () => {
-    const adminToken = await getToken({ email: 'admin@example.com', role: 'admin' })
-    const memberToken = await getToken({ email: 'member@example.com', role: 'member' })
+    const adminToken = await getToken({
+      email: 'admin@example.com',
+      role: 'admin',
+    })
+    const memberToken = await getToken({
+      email: 'member@example.com',
+      role: 'member',
+    })
 
     const created = await request(app)
       .post('/people')
@@ -77,7 +87,11 @@ describe('People API', () => {
     await request(app)
       .post('/people')
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ name: 'Ada Lovelace', role: 'Engineer', email: 'ada@example.com' })
+      .send({
+        name: 'Ada Lovelace',
+        role: 'Engineer',
+        email: 'ada@example.com',
+      })
 
     const res = await request(app)
       .post('/people')

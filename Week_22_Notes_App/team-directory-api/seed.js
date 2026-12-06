@@ -20,12 +20,14 @@ async function seed() {
     const doc = await Department.findOneAndUpdate(
       { name: dept.name },
       { $setOnInsert: dept },
-      { upsert: true, new: true },
+      { upsert: true, new: true }
     )
     seededDepartments.push(doc)
   }
 
-  const byName = Object.fromEntries(seededDepartments.map((d) => [d.name, d._id]))
+  const byName = Object.fromEntries(
+    seededDepartments.map((d) => [d.name, d._id])
+  )
 
   const existingPeopleCount = await Person.countDocuments()
   if (existingPeopleCount === 0) {
@@ -76,18 +78,20 @@ async function seed() {
     console.log('Seeded 6 sample people linked to departments.')
   }
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@team.local').trim().toLowerCase()
+  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@team.local')
+    .trim()
+    .toLowerCase()
   const adminPassword = process.env.ADMIN_PASSWORD || 'admin123'
   const passwordHash = await bcrypt.hash(adminPassword, 10)
   const adminUser = await User.findOneAndUpdate(
     { email: adminEmail },
     { $setOnInsert: { email: adminEmail, role: 'admin', passwordHash } },
-    { upsert: true, new: true },
+    { upsert: true, new: true }
   )
 
   console.log(
     'Seeded departments:',
-    seededDepartments.map((d) => `${d.name} (${d.location})`).join(', '),
+    seededDepartments.map((d) => `${d.name} (${d.location})`).join(', ')
   )
   console.log(`Seeded admin user: ${adminUser.email} (${adminUser.role})`)
   await mongoose.disconnect()

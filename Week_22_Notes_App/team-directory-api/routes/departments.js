@@ -1,5 +1,9 @@
 import { Router } from 'express'
-import { getAllDepartments, getDepartmentPeople, createDepartment } from '../controllers/departmentsController.js'
+import {
+  getAllDepartments,
+  getDepartmentPeople,
+  createDepartment,
+} from '../controllers/departmentsController.js'
 import { requireAuth } from '../middleware/requireAuth.js'
 import { requireAdmin } from '../middleware/requireAdmin.js'
 

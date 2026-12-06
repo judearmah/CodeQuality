@@ -72,7 +72,11 @@ export async function createPerson(req, res, next) {
       personData.email = email.trim().toLowerCase()
     }
 
-    if (department !== undefined && department !== null && String(department).trim() !== '') {
+    if (
+      department !== undefined &&
+      department !== null &&
+      String(department).trim() !== ''
+    ) {
       const deptId = String(department).trim()
       if (!mongoose.isValidObjectId(deptId)) {
         return res.status(400).json({ error: 'Invalid department id.' })
@@ -85,7 +89,9 @@ export async function createPerson(req, res, next) {
     res.status(201).json(newPerson)
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(409).json({ error: 'A person with this email already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'A person with this email already exists.' })
     }
     next(err)
   }
@@ -138,7 +144,9 @@ export async function updatePerson(req, res, next) {
     res.json(person)
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(409).json({ error: 'A person with this email already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'A person with this email already exists.' })
     }
     next(err)
   }

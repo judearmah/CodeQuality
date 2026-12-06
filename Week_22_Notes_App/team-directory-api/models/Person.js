@@ -28,7 +28,7 @@ const personSchema = new mongoose.Schema(
       ref: 'Department',
     },
   },
-  { timestamps: true },
+  { timestamps: true }
 )
 
 const Person = mongoose.model('Person', personSchema)

@@ -42,8 +42,15 @@ export async function createDepartment(req, res, next) {
   try {
     const { name, location } = req.body ?? {}
 
-    if (typeof name !== 'string' || name.trim() === '' || typeof location !== 'string' || location.trim() === '') {
-      return res.status(400).json({ error: 'Both name and location are required.' })
+    if (
+      typeof name !== 'string' ||
+      name.trim() === '' ||
+      typeof location !== 'string' ||
+      location.trim() === ''
+    ) {
+      return res
+        .status(400)
+        .json({ error: 'Both name and location are required.' })
     }
 
     const trimmedName = name.trim()
@@ -51,7 +58,9 @@ export async function createDepartment(req, res, next) {
       name: new RegExp(`^${escapeRegex(trimmedName)}$`, 'i'),
     })
     if (existing) {
-      return res.status(409).json({ error: 'A department with this name already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'A department with this name already exists.' })
     }
 
     const department = await Department.create({
@@ -62,7 +71,9 @@ export async function createDepartment(req, res, next) {
     res.status(201).json(department)
   } catch (err) {
     if (err.code === 11000) {
-      return res.status(409).json({ error: 'A department with this name already exists.' })
+      return res
+        .status(409)
+        .json({ error: 'A department with this name already exists.' })
     }
     next(err)
   }
